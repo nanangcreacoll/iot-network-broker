@@ -117,8 +117,9 @@ namespace iot::network
 		std::vector<std::byte> buffer(ReadBufferSize);
 		while (true)
 		{
+			buffer.resize(ReadBufferSize);
 			auto bytesRead = read(clientFd, buffer.data(), buffer.size());
-			if (bytesRead < 0)
+			if (bytesRead > 0)
 			{
 				buffer.resize(static_cast<std::size_t>(bytesRead));
 				while (!this->que.push(buffer)) std::this_thread::yield();

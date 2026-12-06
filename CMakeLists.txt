@@ -29,7 +29,7 @@ add_library(iot-core INTERFACE)
 target_include_directories(iot-core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(iot-core INTERFACE project_warnings)
 
-file(GLOB_RECURSE SRC_FILES
+file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
 )
 
@@ -38,16 +38,17 @@ add_executable(iot-network-broker
 )
 target_link_libraries(iot-network-broker PRIVATE iot-core)
 
-set_target_properties(iot-network-broker PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
-)
-
 file(GLOB_RECURSE TEST_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp
 )
 
 add_executable(tests
     ${TEST_FILES}
+    src/network/tcp_server.cpp
+)
+
+set_target_properties(tests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
 )
 
 find_package(GTest REQUIRED)

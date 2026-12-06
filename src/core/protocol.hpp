@@ -11,7 +11,7 @@ namespace iot::core
 	constexpr std::size_t ProtocolHeaderSize = 18;
 	constexpr uint32_t ProtocolMagicHeader = 0xDEADBEEF;
 
-#pragma pack(push, 1)
+#pragma pack(push, 1) // Align structure members to 1-byte boundaries
 	/**
 	 * @brief Protocol packet header structure.
 	 */
@@ -22,7 +22,7 @@ namespace iot::core
 		uint32_t sequenceId;
 		uint16_t payloadLength;
 	};
-#pragma pack(pop)
+#pragma pack(pop) // Restore previous packing alignment
 
 	/**
 	 * @brief Zero-copy Protocol packet view referencing raw socket memory.
