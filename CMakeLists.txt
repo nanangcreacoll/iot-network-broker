@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(iot-network-broker LANGUAGES CXX)
+include(GNUInstallDirs)
 include(CTest)
 include(GoogleTest)
 
@@ -37,6 +38,10 @@ add_executable(iot-network-broker
     ${SRC_FILES}
 )
 target_link_libraries(iot-network-broker PRIVATE iot-core)
+
+install(TARGETS iot-network-broker
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
 
 file(GLOB_RECURSE TEST_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp
