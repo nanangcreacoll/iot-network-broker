@@ -2,3 +2,4 @@
 /install/
 /.vscode-ctags
 /.vscode/
+__pycache__/

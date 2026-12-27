@@ -1,14 +1,14 @@
 #include "tcp_server.hpp"
 
-#include <vector>
+#include <array>
 #include <span>
 #include <fcntl.h>
 #include <netinet/in.h>
 #include <sys/epoll.h>
+#include "core/protocol.hpp"
 
 namespace iot::network
 {
-	constexpr int MaxEvents = 64;
 	constexpr std::size_t ReadBufferSize = 4096;
 	constexpr int EpollTimeoutMs = 100;
 
@@ -72,11 +72,11 @@ namespace iot::network
 
 	void TCPServer::eventLoop()
 	{
-		std::vector<epoll_event> events(MaxEvents);
+		std::vector<epoll_event> events(this->cfg.max_epoll_events);
 
 		while (this->running.load())
 		{
-			auto nfds = epoll_wait(this->epollFd, events.data(), MaxEvents, EpollTimeoutMs);
+			auto nfds = epoll_wait(this->epollFd, events.data(), this->cfg.max_epoll_events, EpollTimeoutMs);
 			for (int i = 0; i < nfds; ++i)
 			{
 				if (events[i].data.fd == this->serverFd)
@@ -112,22 +112,63 @@ namespace iot::network
 		}
 	}
 
+	void TCPServer::closeClient(int clientFd)
+	{
+		epoll_ctl(this->epollFd, EPOLL_CTL_DEL, clientFd, nullptr);
+		this->clientBuffers.erase(clientFd);
+		close(clientFd);
+	}
+
 	void TCPServer::handleRead(int clientFd)
 	{
-		std::vector<std::byte> buffer(ReadBufferSize);
+		std::array<std::byte, ReadBufferSize> readBuffer{};
 		while (true)
 		{
-			buffer.resize(ReadBufferSize);
-			auto bytesRead = read(clientFd, buffer.data(), buffer.size());
+			auto bytesRead = read(clientFd, readBuffer.data(), readBuffer.size());
 			if (bytesRead > 0)
 			{
-				buffer.resize(static_cast<std::size_t>(bytesRead));
-				while (!this->que.push(buffer)) std::this_thread::yield();
+				auto &clientBuffer = this->clientBuffers[clientFd];
+				const auto count = static_cast<std::ptrdiff_t>(bytesRead);
+				clientBuffer.insert(clientBuffer.end(), readBuffer.begin(), readBuffer.begin() + count);
+
+				std::size_t consumed = 0;
+				while (consumed < clientBuffer.size())
+				{
+					const std::span<const std::byte> remaining(
+						clientBuffer.data() + consumed,
+						clientBuffer.size() - consumed);
+					const auto result = iot::core::ProtocolParser::parseFrame(remaining);
+					if (result.status == iot::core::ParseStatus::Incomplete)
+					{
+						break;
+					}
+					if (result.status == iot::core::ParseStatus::InvalidLength)
+					{
+						this->closeClient(clientFd);
+						return;
+					}
+
+					std::vector<std::byte> frame(
+						remaining.begin(),
+						remaining.begin() + static_cast<std::ptrdiff_t>(result.bytesConsumed));
+					while (!this->que.push(frame))
+					{
+						if (!this->running.load()) return;
+						std::this_thread::yield();
+					}
+					consumed += result.bytesConsumed;
+				}
+
+				if (consumed > 0)
+				{
+					clientBuffer.erase(
+						clientBuffer.begin(),
+						clientBuffer.begin() + static_cast<std::ptrdiff_t>(consumed));
+				}
 			}
 			else if (bytesRead == 0 || (bytesRead < 0 && errno != EAGAIN && errno != EWOULDBLOCK))
 			{
-				epoll_ctl(this->epollFd, EPOLL_CTL_DEL, clientFd, nullptr);
-				close(clientFd);
+				this->closeClient(clientFd);
 				break;
 			}
 			else
@@ -142,6 +183,12 @@ namespace iot::network
 		if (this->running.exchange(false))
 		{
 			if (this->serverThread.joinable()) this->serverThread.join();
+			for (const auto &[fd, buffer] : this->clientBuffers)
+			{
+				(void)buffer;
+				close(fd);
+			}
+			this->clientBuffers.clear();
 			if (this->epollFd >= 0) close(this->epollFd);
 			if (this->serverFd >= 0) close(this->serverFd);
 		}

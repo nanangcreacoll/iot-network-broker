@@ -14,8 +14,6 @@ namespace iot::core
 	{
 		unsigned short port{8080};
 		unsigned short max_epoll_events{64};
-		unsigned long read_buffer_size{4096};
-		unsigned long ring_buffer_capacity{1024};
 	};
 
 	class ConfigLoader
@@ -105,14 +103,6 @@ namespace iot::core
 			else if (key == "max_epoll_events")
 			{
 				if (auto parsed = ConfigLoader::parseNumber<unsigned short>(value)) config.max_epoll_events = *parsed;
-			}
-			else if (key == "read_buffer_size")
-			{
-				if (auto parsed = ConfigLoader::parseNumber<unsigned long>(value)) config.read_buffer_size = *parsed;
-			}
-			else if (key == "ring_buffer_capacity")
-			{
-				if (auto parsed = ConfigLoader::parseNumber<unsigned long>(value)) config.ring_buffer_capacity = *parsed;
 			}
 		}
 	};

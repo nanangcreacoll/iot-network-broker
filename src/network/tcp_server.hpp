@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <thread>
+#include <unordered_map>
+#include <vector>
 #include "core/spsc_queue.hpp"
 #include "config.hpp"
 
@@ -27,10 +29,12 @@ namespace iot::network
 		std::atomic<bool> running{false};
 		std::thread serverThread;
 		iot::core::SPSCQueue<std::vector<std::byte>, 1024> &que;
+		std::unordered_map<int, std::vector<std::byte>> clientBuffers;
 
 		void eventLoop();
 		bool setNonBlocking(int fd);
 		void handleAccept();
 		void handleRead(int clientFd);
+		void closeClient(int clientFd);
 	};
 }
