@@ -12,8 +12,8 @@ namespace iot::network
 	constexpr std::size_t ReadBufferSize = 4096;
 	constexpr int EpollTimeoutMs = 100;
 
-	TCPServer::TCPServer(uint16_t port, iot::core::SPSCQueue<std::vector<std::byte>, 1024> &queue)
-		: serverPort(port), que(queue) {}
+	TCPServer::TCPServer(const iot::core::ServerConfig &config, iot::core::SPSCQueue<std::vector<std::byte>, 1024> &queue)
+		: cfg(config), que(queue) {}
 
 	TCPServer::~TCPServer()
 	{
@@ -41,7 +41,7 @@ namespace iot::network
 		sockaddr_in address{};
 		address.sin_family = AF_INET;
 		address.sin_addr.s_addr = INADDR_ANY;
-		address.sin_port = htons(this->serverPort);
+		address.sin_port = htons(this->cfg.port);
 
 		if (bind(this->serverFd, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0)
 		{

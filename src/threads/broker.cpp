@@ -6,8 +6,8 @@
 
 namespace iot::threads
 {
-	Broker::Broker(iot::core::SPSCQueue<std::vector<std::byte>, 1024> &queue)
-		: queue(queue) {}
+	Broker::Broker(iot::core::SPSCQueue<std::vector<std::byte>, 1024> &que)
+		: queue(que) {}
 
 	void Broker::handle()
 	{

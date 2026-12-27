@@ -39,8 +39,27 @@ add_executable(iot-network-broker
 )
 target_link_libraries(iot-network-broker PRIVATE iot-core)
 
+if(IS_ABSOLUTE "${CMAKE_INSTALL_DATADIR}" OR IS_ABSOLUTE "${CMAKE_INSTALL_BINDIR}")
+    set(CONFIG_PATH "${CMAKE_INSTALL_FULL_DATADIR}/iot-network-broker/config.ini")
+    if(IS_ABSOLUTE "${CMAKE_INSTALL_BINDIR}" AND NOT IS_ABSOLUTE "${CMAKE_INSTALL_DATADIR}")
+        message(WARNING "An absolute CMAKE_INSTALL_BINDIR prevents config lookup from following an install-time --prefix")
+    endif()
+else()
+    file(RELATIVE_PATH CONFIG_PATH "${CMAKE_INSTALL_FULL_BINDIR}"
+        "${CMAKE_INSTALL_FULL_DATADIR}/iot-network-broker/config.ini")
+endif()
+
+target_compile_definitions(iot-network-broker PRIVATE
+    CONFIG_PATH="${CONFIG_PATH}"
+)
+
 install(TARGETS iot-network-broker
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+
+install(FILES
+    ${CMAKE_CURRENT_SOURCE_DIR}/config.ini
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/iot-network-broker
 )
 
 file(GLOB_RECURSE TEST_FILES

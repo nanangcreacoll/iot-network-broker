@@ -23,7 +23,9 @@ TEST(TCPServer, ForwardsReceivedBytes)
 	close(reservation);
 
 	iot::core::SPSCQueue<std::vector<std::byte>, 1024> queue;
-	iot::network::TCPServer server(ntohs(address.sin_port), queue);
+	iot::core::ServerConfig config;
+	config.port = ntohs(address.sin_port);
+	iot::network::TCPServer server(config, queue);
 	server.start();
 
 	int client = socket(AF_INET, SOCK_STREAM, 0);

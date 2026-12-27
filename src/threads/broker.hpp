@@ -9,7 +9,7 @@ namespace iot::threads
 	class Broker
 	{
 	public:
-		Broker(iot::core::SPSCQueue<std::vector<std::byte>, 1024> &queue);
+		Broker(iot::core::SPSCQueue<std::vector<std::byte>, 1024> &que);
 
 		void start();
 		void stop();

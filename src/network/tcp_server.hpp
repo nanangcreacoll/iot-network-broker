@@ -4,13 +4,14 @@
 #include <cstdint>
 #include <thread>
 #include "core/spsc_queue.hpp"
+#include "config.hpp"
 
 namespace iot::network
 {
 	class TCPServer
 	{
 	public:
-		TCPServer(uint16_t port, iot::core::SPSCQueue<std::vector<std::byte>, 1024> &queue);
+		TCPServer(const iot::core::ServerConfig &config, iot::core::SPSCQueue<std::vector<std::byte>, 1024> &queue);
 		~TCPServer();
 
 		TCPServer(const TCPServer &) = delete;
@@ -20,7 +21,7 @@ namespace iot::network
 		void stop();
 	
 	private:
-		uint16_t serverPort;
+		iot::core::ServerConfig cfg;
 		int serverFd{-1};
 		int epollFd{-1};
 		std::atomic<bool> running{false};

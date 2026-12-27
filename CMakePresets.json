@@ -3,7 +3,6 @@
 	"configurePresets": [
 		{
 			"name": "default",
-			"hidden": true,
 			"generator": "Ninja",
 			"cacheVariables": {
 				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
@@ -12,47 +11,32 @@
 		},
 		{
 			"name": "Debug",
-			"displayName": "Debug",
-			"description": "Use this preset for debug builds.",
-			"inherits": "default",
+			"generator": "Ninja",
 			"cacheVariables": {
+				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
 				"CMAKE_BUILD_TYPE": "Debug"
-			}
-		},
-		{
-			"name": "Release",
-			"displayName": "Release",
-			"description": "Use this preset for release builds.",
-			"inherits": "default",
-			"cacheVariables": {
-				"CMAKE_BUILD_TYPE": "Release"
-			}
+			},
+			"binaryDir": "${sourceDir}/build/${presetName}"
 		}
 	],
 	"buildPresets": [
 		{
-			"name": "Debug",
-			"configurePreset": "Debug"
+			"name": "default",
+			"configurePreset": "default"
 		},
 		{
-			"name": "Release",
-			"configurePreset": "Release"
+			"name": "Debug",
+			"configurePreset": "Debug"
 		}
 	],
 	"testPresets": [
 		{
-			"name": "Debug",
-			"configurePreset": "Debug",
-			"output": {
-				"outputOnFailure": true
-			}
+			"name": "default",
+			"configurePreset": "default"
 		},
 		{
-			"name": "Release",
-			"configurePreset": "Release",
-			"output": {
-				"outputOnFailure": true
-			}
+			"name": "Debug",
+			"configurePreset": "Debug"
 		}
 	]
 }

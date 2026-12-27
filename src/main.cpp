@@ -1,17 +1,20 @@
 #include <iostream>
 #include <csignal>
 #include <cstring>
+#include <string>
 #include "core/spsc_queue.hpp"
 #include "core/protocol.hpp"
 #include "network/tcp_server.hpp"
+#include "network/config.hpp"
 #include "threads/broker.hpp"
+#include "network/config.hpp"
 
-int main()
+int main(int argc, char* argv[])
 {
-  std::cout << "Starting IoT Network Broker..." << std::endl;
+  (void)argc;
+  (void)argv;
 
-  constexpr std::size_t QueueSize = 1024;
-  constexpr int Port = 8080;
+  std::cout << "Starting IoT Network Broker..." << std::endl;
 
   sigset_t signals;
   sigemptyset(&signals);
@@ -24,12 +27,14 @@ int main()
     return 1;
   }
 
-  iot::core::SPSCQueue<std::vector<std::byte>, QueueSize> networkToBrokerQueue;
-  iot::network::TCPServer server(Port, networkToBrokerQueue);
+  const iot::core::ServerConfig config = iot::core::ConfigLoader::load(iot::core::ConfigLoader::findConfigFile(CONFIG_PATH));
+
+  iot::core::SPSCQueue<std::vector<std::byte>, 1024> networkToBrokerQueue;
+  iot::network::TCPServer server(config, networkToBrokerQueue);
   iot::threads::Broker broker(networkToBrokerQueue);
 
   server.start();
-  std::cout << "TCP Server started on port " << Port << "." << std::endl;
+  std::cout << "TCP Server started on port " << config.port << "." << std::endl;
 
   broker.start();
 
